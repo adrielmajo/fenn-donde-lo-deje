@@ -1,10 +1,10 @@
 # ¿Dónde lo dejé?: al volver al PC te recuerda qué hacías y lo restaura.
 id = "vd-retorno"
-name = "¿Dónde lo dejé?"
+name = "Pick Up Where You Left Off"
 icon = "compass"
 size = "wide"
 run = ["python", "main.py"]
 page_size = [560, 460]
-description = "Cuando te levantas del PC guarda qué estabas haciendo (ventanas, archivos recientes). Al volver abre el notch con todo y un botón para dejarlo como estaba."
+description = "When you come back to your PC, it shows what you were doing and puts your windows back with one click."
 author = "Vice Desk"
 version = "1.0.0"
