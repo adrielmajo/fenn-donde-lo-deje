@@ -15,11 +15,31 @@ for _s in (sys.stdin, sys.stdout, sys.stderr):  # Fenn speaks UTF-8 JSON
         _s.reconfigure(encoding="utf-8")
     except Exception:
         pass
+import i18n
 import win
 
 app = fenn.Plugin()
 cfg = {"ausencia_min": 5, "abrir_al_volver": True, **(app.load("config", {}) or {})}
 OPTS = [2, 5, 10, 15]
+EN = {
+    "Fuera desde las {h}": "Away since {h}",
+    "Lo dejaste en {app}": "You left off in {app}",
+    "Vigilando": "Watching",
+    "¿Dónde lo dejé?": "Where was I?",
+    "Has vuelto tras {m} min (te fuiste a las {h}).": "You're back after {m} min (you left at {h}).",
+    "ESTABAS EN": "YOU WERE IN",
+    "Volver a dejarlo todo como estaba": "Put everything back the way it was",
+    "Olvidar esta pausa": "Forget this break",
+    "Cuando te levantes del PC más de {m} min, aquí verás qué estabas haciendo al volver.":
+        "When you step away from the PC for more than {m} min, you'll see here what you were doing when you come back.",
+    "VENTANAS": "WINDOWS",
+    "ir": "go", "reabrir": "reopen",
+    "ARCHIVOS QUE USABAS": "FILES YOU WERE USING",
+    "PAUSAS RECIENTES": "RECENT BREAKS",
+    "Ausencia a partir de": "Away after",
+    "Abrir al volver": "Open when I'm back",
+}
+T = i18n.Lang(app, EN)
 RECENT = os.path.join(os.environ.get("APPDATA", ""), r"Microsoft\Windows\Recent")
 
 lock = threading.Lock()
@@ -137,15 +157,15 @@ def draw():
     fg = (base or {}).get("fg") or {}
 
     if away:
-        tile_sub = f"Fuera desde las {clock(left)}"
+        tile_sub = T("Fuera desde las {h}", h=clock(left))
     elif back and snap:
-        tile_sub = f"Lo dejaste en {fg.get('app', '?')}"
+        tile_sub = T("Lo dejaste en {app}", app=fg.get('app', '?'))
     else:
-        tile_sub = "Vigilando"
+        tile_sub = T("Vigilando")
     app.tile(fenn.row([
         fenn.icon("compass", size=26, color="accent", fill=seen["unseen"]),
         fenn.column([
-            fenn.text("¿Dónde lo dejé?", size="small", color="dim", bold=True),
+            fenn.text(T("¿Dónde lo dejé?"), size="small", color="dim", bold=True),
             fenn.text(short(tile_sub, 30), wrap=False),
         ], gap=0),
     ], gap=8, align="center"))
@@ -153,53 +173,57 @@ def draw():
     kids = []
     if back and snap:
         mins = max(1, int((back - left) / 60))
-        kids.append(fenn.text(f"Has vuelto tras {mins} min (te fuiste a las {clock(left)}).",
+        kids.append(fenn.text(T("Has vuelto tras {m} min (te fuiste a las {h}).", m=mins, h=clock(left)),
                               size="small", color="dim"))
         kids.append(fenn.card([
-            fenn.text("ESTABAS EN", size="small", color="dim", bold=True),
+            fenn.text(T("ESTABAS EN"), size="small", color="dim", bold=True),
             fenn.text(f"{fg.get('app', '?')}", size="title", bold=True, color="accent"),
             fenn.text(short(fg.get("title", ""), 90), wrap=True),
         ], padding=12, gap=2))
         kids.append(fenn.row([
-            fenn.button("restaurar", label="Volver a dejarlo todo como estaba",
+            fenn.button("restaurar", label=T("Volver a dejarlo todo como estaba"),
                         icon="arrow-counter-clockwise", primary=True),
             fenn.spacer(),
-            fenn.button("olvidar", icon="x", tooltip="Olvidar esta pausa"),
+            fenn.button("olvidar", icon="x", tooltip=T("Olvidar esta pausa")),
         ], align="center"))
     else:
-        kids.append(fenn.text("Cuando te levantes del PC más de "
-                              f"{cfg['ausencia_min']} min, aquí verás qué estabas haciendo al volver.",
+        kids.append(fenn.text(T("Cuando te levantes del PC más de {m} min, aquí verás qué estabas haciendo al volver.",
+                                m=cfg['ausencia_min']),
                               size="small", color="dim", wrap=True))
 
     wins = (base or {}).get("wins", [])
     if wins:
-        kids.append(fenn.text("VENTANAS", size="small", color="dim", bold=True))
+        kids.append(fenn.text(T("VENTANAS"), size="small", color="dim", bold=True))
         rows = []
         for i, w in enumerate(wins):
             alive = win.window_alive(w["hwnd"])
             rows.append(fenn.item(f"w{i}", w["app"], subtitle=short(w["title"], 70),
                                   icon="app-window" if alive else "arrow-square-out",
-                                  trailing="ir" if alive else "reabrir"))
+                                  trailing=T("ir") if alive else T("reabrir")))
         kids.append(fenn.list_view(rows))
     if recent and back:
-        kids.append(fenn.text("ARCHIVOS QUE USABAS", size="small", color="dim", bold=True))
+        kids.append(fenn.text(T("ARCHIVOS QUE USABAS"), size="small", color="dim", bold=True))
         kids.append(fenn.list_view([
             fenn.item(f"f{i}", short(r["name"], 60), icon="file", trailing=clock(r["at"]))
             for i, r in enumerate(recent)]))
     if pausas:
-        kids.append(fenn.text("PAUSAS RECIENTES", size="small", color="dim", bold=True))
+        kids.append(fenn.text(T("PAUSAS RECIENTES"), size="small", color="dim", bold=True))
         kids.append(fenn.text("   ".join(
             f"{clock(p['left'])}–{clock(p['back'])} ({max(1, int((p['back'] - p['left']) / 60))} min)"
             for p in pausas[:5]), size="small", color="faint", wrap=True))
     kids.append(fenn.divider())
     kids.append(fenn.row([
-        fenn.text("Ausencia a partir de", size="small", color="dim"),
+        fenn.text(T("Ausencia a partir de"), size="small", color="dim"),
         fenn.chips("umbral", [f"{m} min" for m in OPTS],
                    OPTS.index(cfg["ausencia_min"]) if cfg["ausencia_min"] in OPTS else 1),
         fenn.spacer(),
-        fenn.toggle("auto", cfg["abrir_al_volver"], label="Abrir al volver"),
+        fenn.toggle("auto", cfg["abrir_al_volver"], label=T("Abrir al volver")),
     ], align="center", gap=8))
+    kids.append(fenn.row([fenn.spacer(), T.chips()], align="center"))
     app.page(fenn.column(kids, gap=8, scroll=True))
+
+
+T.on_change(lambda: draw())
 
 
 @app.on("restaurar")

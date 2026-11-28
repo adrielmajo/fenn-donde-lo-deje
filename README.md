@@ -1,75 +1,84 @@
-# 🧭 ¿Dónde lo dejé?: plugin para Fenn
+# 🧭 Pick Up Where You Left Off: a Fenn plugin
 
-Al volver al PC te recuerda qué estabas haciendo y lo deja todo como estaba con un clic.
+When you come back to your PC, it reminds you what you were doing and puts everything back with one click.
 
-*Remembers what you were doing when you left the PC and restores your windows when you return.*
+*[Leer en español](README.es.md)*
 
-Plugin para la notch de [Fenn](https://fenn.click) (Windows). Id del plugin: `vd-retorno`.
+Plugin for the [Fenn](https://fenn.click) notch (Windows). Plugin id: `vd-retorno`.
 
-## Qué hace
+## What it does
 
-Cuando te levantas del ordenador (sin tocar teclado ni ratón durante 5 minutos, configurable),
-el plugin guarda una foto de lo que estabas haciendo:
+When you step away from the computer (no keyboard or mouse for 5 minutes, configurable),
+the plugin takes a snapshot of what you were doing:
 
-- la **ventana activa** y su título (el documento, la pestaña, el vídeo…),
-- las **ventanas abiertas** en el orden en que estaban,
-- los **archivos que usaste** en las horas anteriores (de *Recientes* de Windows).
+- the **active window** and its title (the document, the tab, the video…),
+- the **open windows** in the order they were in,
+- the **files you used** in the previous hours (from Windows' *Recent* list).
 
-Al volver, **la notch se abre sola** con una tarjeta tipo «Has vuelto tras 23 min. Estabas en Word —
-informe.docx», y un botón **«Volver a dejarlo todo como estaba»** que:
+When you come back, **the notch opens by itself** with a card like "You're back after 23 min. You were in Word —
+report.docx", and a **"Put everything back the way it was"** button that:
 
-- trae cada ventana al frente en su orden original (la que usabas queda arriba),
-- vuelve a abrir las apps que se cerraron mientras tanto,
-- deja a un clic los archivos recientes.
+- brings each window to the front in its original order (the one you were using ends on top),
+- reopens apps that were closed in the meantime,
+- keeps the recent files one click away.
 
-También verás tus pausas recientes (a qué hora te fuiste y cuánto tiempo).
+You'll also see your recent breaks (when you left and for how long).
 
-## Detalles
+## Details
 
-- Ausencia a partir de 2, 5, 10 o 15 minutos.
-- «Abrir al volver» se puede desactivar. Entonces solo verás un aviso en el tile.
-- Si hay un vídeo o un juego a **pantalla completa** delante, no cuenta como ausencia.
+- Away after 2, 5, 10 or 15 minutes.
+- "Open when I'm back" can be turned off. Then you only get a hint on the tile.
+- A **fullscreen** video or game in front doesn't count as being away.
 
-## Requisitos
+## Language
 
-- Windows 10 u 11 con [Fenn](https://fenn.click) 0.6 o posterior.
-- [Python 3.8+](https://www.python.org/downloads/windows/) disponible como `python` en el PATH.
-- Nada más: solo usa la biblioteca estándar de Python.
+The interface is in **English** and **Spanish**. It follows your Windows display language
+(Spanish if Windows is in Spanish, English otherwise), and you can switch it any time with the
+**English / Español** chips at the bottom of the plugin's page.
 
-## Instalación
+## Requirements
 
-**Desde Fenn (recomendado)**
+- Windows 10 or 11 with [Fenn](https://fenn.click) 0.6 or later.
+- [Python 3.8+](https://www.python.org/downloads/windows/) available as `python` on the PATH.
+- Nothing else: it only uses Python's standard library.
 
-1. En Fenn, abre la sección de **Plugins** y elige instalar desde un enlace de GitHub.
-2. Pega la dirección de este repositorio: `https://github.com/adrielmajo/fenn-donde-lo-deje`.
-3. Acepta el aviso: los plugins se ejecutan con tus permisos, como cualquier programa.
+## Install
 
-**A mano**
+**From Fenn (recommended)**
 
-1. Descarga el ZIP de la última versión (**Releases**) o pulsa **Code → Download ZIP**.
-2. Copia la carpeta en `%APPDATA%\Fenn\plugins\vd-retorno` (el nombre de la carpeta tiene que ser `vd-retorno`).
-3. Fenn la detecta sola en unos segundos. Si no, reinícialo.
+1. In Fenn, open **Plugins** and choose to install from a GitHub link.
+2. Paste this repository's address: `https://github.com/adrielmajo/fenn-donde-lo-deje`.
+3. Accept the notice: plugins run with your permissions, like any program.
 
-Para desinstalar, borra `%APPDATA%\Fenn\plugins\vd-retorno` y sus datos en `%APPDATA%\Fenn\plugin-data\vd-retorno`.
+**By hand**
 
-## Archivos
+1. Download the ZIP of the latest version (**Releases**) or click **Code → Download ZIP**.
+2. Copy the folder to `%APPDATA%\Fenn\plugins\vd-retorno` (the folder must be named `vd-retorno`).
+3. Fenn picks it up within a few seconds. If not, restart Fenn.
 
-| Archivo | Para qué |
+To uninstall, delete `%APPDATA%\Fenn\plugins\vd-retorno` and its data in `%APPDATA%\Fenn\plugin-data\vd-retorno`.
+
+## Files
+
+| File | What for |
 |---|---|
 | `LICENSE` | GNU GPL v3.0 |
-| `THIRD-PARTY-NOTICES.txt` | Licencia MIT del SDK `fenn.py` |
-| `fenn.py` | SDK de plugins de Fenn para Python (MIT) |
-| `main.py` | El plugin (lógica y vistas de la notch) |
-| `plugin.toml` | Manifiesto que lee Fenn (nombre, icono, comando, tamaño) |
-| `win.py` | Utilidades de Windows con ctypes (ventanas, inactividad, portapapeles, papelera) |
+| `README.es.md` | This document in Spanish |
+| `README.md` | This document |
+| `THIRD-PARTY-NOTICES.txt` | MIT license of the `fenn.py` SDK |
+| `fenn.py` | Fenn's Python plugin SDK (MIT) |
+| `i18n.py` | English / Spanish interface texts |
+| `main.py` | The plugin (logic and notch views) |
+| `plugin.toml` | Manifest Fenn reads (name, icon, command, size) |
+| `win.py` | Windows helpers with ctypes (windows, idle time, clipboard, Recycle Bin) |
 
-## Privacidad
+## Privacy
 
-Todo se queda en tu PC (`%APPDATA%\Fenn\plugin-data\vd-retorno`). No hay conexiones de red.
+Everything stays on your PC (`%APPDATA%\Fenn\plugin-data\vd-retorno`). No network connections.
 
-## Licencia
+## License
 
-Código bajo **GNU GPL v3.0** (ver [LICENSE](LICENSE)). El archivo `fenn.py` es el SDK de plugins de Fenn,
-distribuido bajo licencia MIT (ver [THIRD-PARTY-NOTICES.txt](THIRD-PARTY-NOTICES.txt)).
+Code under **GNU GPL v3.0** (see [LICENSE](LICENSE)). `fenn.py` is Fenn's plugin SDK,
+distributed under the MIT license (see [THIRD-PARTY-NOTICES.txt](THIRD-PARTY-NOTICES.txt)).
 
-Plugin no oficial: no está afiliado a Fenn ni a sus autores.
+Unofficial plugin: not affiliated with Fenn or its authors.
